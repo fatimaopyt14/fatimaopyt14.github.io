@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WARLORD ESPORTS OBS Overlay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:transparent;color:#fff;font-family:Arial,sans-serif}
+.panel{width:880px;background:rgba(8,8,8,.92);border:2px solid #d21f32;border-radius:12px;overflow:hidden;box-shadow:0 8px 35px #0008}
+.head{padding:15px 20px;background:linear-gradient(90deg,#7f101d,#171010);display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:26px;font-weight:1000;letter-spacing:2px}.brand span{color:#ff5261}.sub{font-size:11px;color:#ffc2c8;letter-spacing:2px;margin-top:3px}.live{color:#ff6875;font-weight:bold;font-size:13px}
+table{width:100%;border-collapse:collapse}th{background:#251316;color:#ff9ca5;text-transform:uppercase;font-size:12px;letter-spacing:1px}th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #ffffff18}td:nth-child(n+3),th:nth-child(n+3){text-align:center}.rank{color:#ff5969;font-weight:bold}.pts{font-weight:bold;font-size:19px}.foot{padding:10px 18px;color:#bbb;font-size:11px;display:flex;justify-content:space-between}
+</style></head><body><div class="panel"><div class="head"><div><div class="brand">WARLORD <span>ESPORTS</span></div><div class="sub">PUBG MOBILE GLOBAL • LIVE SCRIMS LEADERBOARD</div></div><div class="live">● LIVE</div></div>
+<table><thead><tr><th>#</th><th>TEAM</th><th>KILLS</th><th>PLACE PTS</th><th>TOTAL</th></tr></thead><tbody id="rows"><tr><td colspan="5">Connect Firebase to display live scores.</td></tr></tbody></table><div class="foot"><span>6 MATCH SERIES</span><span id="stamp">LIVE SCOREBOARD</span></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDeyJ-tHb4oL_ZzBPYYnjiyodu71FUpeeI",
+  authDomain: "warlord-esports.firebaseapp.com",
+  databaseURL: "https://warlord-esports-default-rtdb.firebaseio.com",
+  projectId: "warlord-esports",
+  storageBucket: "warlord-esports.firebasestorage.app",
+  messagingSenderId: "696907899575",
+  appId: "1:696907899575:web:db2ea29ee3e30e15a3e332",
+  measurementId: "G-EK59ZDTZ44"
+};
+const pp={1:10,2:6,3:5,4:4,5:3,6:2,7:1,8:1};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if(firebaseConfig.apiKey!=="PASTE_API_KEY"){firebase.initializeApp(firebaseConfig);let db=firebase.database(),teams={},matches={};function render(){let a=Object.entries(teams).filter(([id,t])=>t.status==='approved').map(([id,t])=>{let k=0,p=0;for(let n=1;n<=6;n++){let s=matches[n]?.[id];if(s){k+=Number(s.kills||0);p+=pp[Number(s.placement)]||0}}return{name:t.teamName,k,p,total:k+p}}).sort((a,b)=>b.total-a.total||b.k-a.k).slice(0,10);document.getElementById('rows').innerHTML=a.length?a.map((t,i)=>`<tr><td class="rank">${i+1}</td><td><b>${esc(t.name)}</b></td><td>${t.k}</td><td>${t.p}</td><td class="pts">${t.total}</td></tr>`).join(''):'<tr><td colspan="5">Waiting for approved teams and scores…</td></tr>';document.getElementById('stamp').textContent='UPDATED '+new Date().toLocaleTimeString()}db.ref('teams').on('value',s=>{teams=s.val()||{};render()});db.ref('matches').on('value',s=>{matches=s.val()||{};render()})}
+</script></body></html>
